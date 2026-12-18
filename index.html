@@ -162,6 +162,32 @@ label.l{display:block;font-size:13px;color:var(--mute);margin:14px 2px 6px;font-
 .switch span::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:.2s}
 .switch input:checked+span{background:var(--ok)}
 .switch input:checked+span::after{transform:translateX(20px)}
+/* ===== Login / Startseite ===== */
+body.landing .top{display:none}
+body.landing main{padding-top:0}
+.tabs[hidden]{display:none}
+.lp{display:flex;flex-direction:column;padding:calc(var(--st) + 28px) 0 24px}
+.lp-hero{position:relative;margin:0 -16px;padding:calc(var(--st) + 36px) 24px 56px;color:#fff;background:linear-gradient(150deg,#e5153c 0%,#ff5a36 100%);border-radius:0 0 36px 36px;overflow:hidden;margin-top:calc(-1*(var(--st) + 28px))}
+.lp-hero:before,.lp-hero:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.1)}
+.lp-hero:before{width:260px;height:260px;right:-90px;top:-80px}
+.lp-hero:after{width:180px;height:180px;left:-70px;bottom:-90px}
+.lp-logo{width:68px;height:68px;border-radius:20px;background:#fff;display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.2);position:relative}
+.lp-logo svg{width:44px;height:44px}
+.lp-hero h2{position:relative;margin:22px 0 8px;font-size:36px;line-height:1.05;letter-spacing:-1.2px;font-weight:850}
+.lp-hero p{position:relative;margin:0;font-size:16px;opacity:.92;max-width:30ch}
+.lp-body{margin-top:-28px;position:relative}
+.lp-feat{display:flex;gap:8px;margin:0 0 14px;overflow-x:auto;scrollbar-width:none}
+.lp-feat span{flex:none;background:var(--card);box-shadow:var(--shadow);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700}
+.lp-steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.lp-steps li{counter-increment:s;position:relative;padding:0 0 16px 40px;font-size:15px}
+.lp-steps li:before{content:counter(s);position:absolute;left:0;top:-1px;width:28px;height:28px;border-radius:50%;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:13px;color:var(--accent)}
+.lp-steps code{display:block;margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--card2);word-break:break-all;font-size:12.5px}
+.lp-det summary{cursor:pointer;font-weight:700;padding:4px 0;list-style:none}
+.lp-det summary::-webkit-details-marker{display:none}
+.lp-det summary:after{content:" ›";color:var(--mute)}
+.lp-det[open] summary:after{content:" ⌄"}
+.lp-foot{padding-top:18px;text-align:center}
+
 .hero-hd{padding:6px 2px 4px}
 .hero-hd .hi{font-size:30px;font-weight:850;letter-spacing:-1px;line-height:1.1}
 .banner{display:flex;gap:10px;align-items:center;background:linear-gradient(135deg,#2b59ff,#7b4dff);color:#fff;border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:14px;font-weight:600}
@@ -704,6 +730,7 @@ const quoteHtml = () => { if (cfg().quote===false) return ""; const q=QUOTES[Mat
 /* ================= Navigation ================= */
 let TAB = "checkin";
 function setTop(title, back, rightHtml){
+  document.body.classList.remove("landing");
   $("#title").textContent = title;
   const b = $("#backBtn"); b.hidden = !back; b.onclick = back || null;
   $("#topR").innerHTML = rightHtml || "";
@@ -714,22 +741,33 @@ document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => setTab(
 
 /* ================= Einrichten ================= */
 function renderSetup(msg){
-  $("#tabs").hidden = true; setTop("Willkommen");
-  $app.innerHTML = `
-    <div class="hero-hd"><div class="hi">Einchecken,<br>wie es sein soll.</div><p class="mute">Deine eigene Träwelling-App. Einmal einrichten, dann läuft's.</p></div>
-    ${msg?errBox(msg):""}
-    <div class="card">
-      <ol style="padding-left:20px;margin:0">
-        <li style="margin-bottom:10px">Öffne <a href="${BASE}/settings/applications" target="_blank" rel="noopener">traewelling.de → Einstellungen → Anwendungen</a> und erstelle eine neue Anwendung.</li>
-        <li style="margin-bottom:10px">Name frei wählbar. <b>«Vertraulich» ausschalten.</b></li>
-        <li style="margin-bottom:10px">Weiterleitungs-URL genau so:<br><code style="word-break:break-all;font-size:13px">${esc(REDIRECT)}</code><br><button class="chip" id="cp" style="margin-top:8px">Adresse kopieren</button></li>
-        <li>Die <b>Client-ID</b> hier einfügen:</li>
-      </ol>
-      <input id="cid" inputmode="numeric" placeholder="Client-ID" value="${esc(LS.get("clientId",""))}" style="margin-top:10px">
-      <div style="height:12px"></div>
-      <button class="btn" id="go">Mit Träwelling anmelden</button>
+  $("#tabs").hidden = true; setTop("Willkommen"); document.body.classList.add("landing");
+  const known = !!LS.get("clientId");
+  const logo = `<svg viewBox="0 0 180 180"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e5153c"/><stop offset="1" stop-color="#ff5a36"/></linearGradient></defs><rect x="50" y="36" width="80" height="88" rx="16" fill="url(#lg)"/><rect x="60" y="48" width="60" height="34" rx="4" fill="#fff"/><rect x="64" y="128" width="10" height="20" fill="#e5153c"/><rect x="106" y="128" width="10" height="20" fill="#e5153c"/><circle cx="70" cy="104" r="7" fill="#fff"/><circle cx="110" cy="104" r="7" fill="#fff"/></svg>`;
+  const steps = `<ol class="lp-steps">
+        <li>Öffne <a href="${BASE}/settings/applications" target="_blank" rel="noopener">traewelling.de → Einstellungen → Anwendungen</a> und erstelle eine neue Anwendung.</li>
+        <li>Name frei wählbar. <b>«Vertraulich» ausschalten.</b></li>
+        <li>Weiterleitungs-URL genau so eintragen:<code>${esc(REDIRECT)}</code><button class="chip" id="cp" style="margin-top:8px">Adresse kopieren</button></li>
+        <li style="padding-bottom:4px">Die <b>Client-ID</b> unten einfügen.</li>
+      </ol>`;
+  $app.innerHTML = `<div class="lp">
+    <div class="lp-hero"><div class="lp-logo">${logo}</div>
+      <h2>Einchecken,<br>wie es sein soll.</h2>
+      <p>Deine eigene Träwelling-App. Einmal einrichten, dann läuft's.</p></div>
+    <div class="lp-body">
+      <div class="lp-feat"><span>⚡ Schnell einchecken</span><span>📊 Statistik</span><span>🚆 Live-Fahrt</span><span>📱 Als App installierbar</span></div>
+      ${msg?errBox(msg):""}
+      <div class="card">
+        ${known
+          ? `<button class="btn" id="go">Mit Träwelling anmelden</button>
+             <details class="lp-det" style="margin-top:14px"><summary>Einrichtung &amp; Client-ID ändern</summary><div style="margin-top:12px">${steps}
+             <input id="cid" inputmode="numeric" placeholder="Client-ID" value="${esc(LS.get("clientId",""))}"></div></details>`
+          : `${steps}<input id="cid" inputmode="numeric" placeholder="Client-ID" autocomplete="off">
+             <div style="height:12px"></div><button class="btn" id="go">Mit Träwelling anmelden</button>`}
+      </div>
     </div>
-    <p class="small mute" style="text-align:center">Dein Passwort tippst du nur auf traewelling.de ein. Diese App redet ausschliesslich mit Träwelling.</p>`;
+    <div class="lp-foot small mute">Dein Passwort tippst du nur auf traewelling.de ein.<br>Diese App redet ausschliesslich mit Träwelling.</div>
+  </div>`;
   $("#cp").onclick = () => navigator.clipboard?.writeText(REDIRECT).then(()=>toast("Kopiert"),()=>toast("Bitte von Hand kopieren"));
   $("#go").onclick = () => { const v=$("#cid").value.trim(); if(!v) return toast("Client-ID fehlt"); LS.set("clientId", v); startLogin(); };
 }
